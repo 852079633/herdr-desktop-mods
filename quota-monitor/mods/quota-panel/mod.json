@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "AI Quota",
+  "overlay": { "width": 540, "height": 460 },
+  "palette": [
+    {
+      "title": "Show AI Quota Panel",
+      "command": "mod.open",
+      "args": { "name": "quota-panel" },
+      "words": "quota antigravity usage limits"
+    }
+  ]
+}

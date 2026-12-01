@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "focusable": true,
+  "title": "Search",
+  "palette": [
+    {
+      "title": "Toggle File Search Sidebar",
+      "command": "layout.select",
+      "args": { "stack": "panel-body", "child": "search" },
+      "words": "sidebar search files quick open"
+    }
+  ]
+}
