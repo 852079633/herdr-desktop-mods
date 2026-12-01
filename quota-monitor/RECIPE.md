@@ -7,7 +7,7 @@ Status bar and overlay dialog mods for Herdr Desktop showing live **Antigravity*
 ## What you see
 
 - **Status bar (`status-pro`, 28 px tall):** Machine label, active branch, agent count + `needs you` on the left; Antigravity (`icons/antigravity.svg`) and Codex (`icons/codex.svg`) mini progress bars, `Ovis` indicator dot, and command-palette hint on the right.
-- **Detail dialog (`quota-panel`, 680×620):** Per-provider cards with official icons, account labels, full-width dashed-marker progress bars (`h(10)`), percentages (`toFixed(1)%`), countdowns + exact expiration times, an expanded per-refresh expiration history list (`shared("quota.meta")`), per-model `重置` buttons, and `Refresh` / `Close` buttons.
+- **Detail dialog (`quota-panel`, 660×700):** Per-provider cards with official icons, account labels, full-width dashed-marker progress bars (`h(10)`), percentages (`toFixed(1)%`), countdowns + exact expiration times, a Codex `使用限额重置` section (`可用` / `历史记录` tabs populated by `GET https://chatgpt.com/backend-api/wham/rate-limit-reset-credits`, listing each reset credit's expiration date and a `使用重置额度` button), and `Refresh` / `Close` buttons.
 
 ## How it behaves
 

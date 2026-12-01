@@ -11,7 +11,7 @@ A three-column Herdr Desktop workspace layout (`custom`) and six companion mods 
 - **Center workspace (`main`, flexible width, 8 px padding):** Framed terminal panes (`10 px` radius, `1 px` `border` / `accent` focus ring) topped by a `30 px` `auto-pane` header showing the program icon, auto-title, short folder path, git branch pill, and agent status.
 - **Right sidebar (`sidebar`, 268 px wide, `chrome` background):** Shipped `workspace-chrome` brand header (`46 px`), `spaces` + `agents` equal-weight lists, and `workspace-chrome` footer (`69 px`).
 - **Bottom bar (`status-pro`, 28 px tall, full width):** Machine indicator, active branch, agent count + `needs you` alert on the left; Antigravity (`icons/antigravity.svg`) and Codex (`icons/codex.svg`) `5h` / `7d` dashed-marker (`┊`) progress bars, `Ovis` status dot, and command-palette shortcut hint on the right.
-- **Dialogs (`quota-panel` 680×620, `ovis-control` 460×330):** Clicking the status-bar quota section opens per-provider cards with all windows, exact expiration times, an expanded per-refresh expiration history list, and a per-model reset button; clicking `Ovis` opens service status, `Start`/`Stop`, `Open Browser`, and `Refresh`.
+- **Dialogs (`quota-panel` 660×700, `ovis-control` 460×330):** Clicking the status-bar quota section opens per-provider cards with all windows and exact expiration times, plus a Codex `使用限额重置` list (`可用` / `历史记录` tabs from `rate-limit-reset-credits` showing each reset credit's expiration time and action button); clicking `Ovis` opens service status, `Start`/`Stop`, `Open Browser`, and `Refresh`.
 
 ## How it behaves
 

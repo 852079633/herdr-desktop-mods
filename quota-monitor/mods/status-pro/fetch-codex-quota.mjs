@@ -73,4 +73,32 @@ for (const [window, expected, label] of [
   });
 }
 if (!windows.length) fail("Codex quota response has no supported usage windows");
-process.stdout.write(JSON.stringify({ provider: "codex", accountLabel: "ChatGPT OAuth", windows }));
+
+let resetCredits = null;
+const creditsRes = spawnSync("curl.exe", ["-q", "-fsS", "--max-time", "10", "--max-redirs", "0", "-K", "-", "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits"], {
+  input,
+  encoding: "utf8",
+  windowsHide: true,
+  maxBuffer: 1024 * 1024,
+});
+if (!creditsRes.error && creditsRes.status === 0) {
+  try {
+    const cr = JSON.parse(creditsRes.stdout);
+    const list = Array.isArray(cr?.credits) ? cr.credits : [];
+    resetCredits = {
+      availableCount: Number.isFinite(Number(cr?.available_count)) ? Number(cr.available_count) : list.filter(c => c?.status === "available").length,
+      credits: list.map(c => ({
+        id: c?.id ?? null,
+        title: c?.title ?? "Full reset",
+        status: c?.status ?? "unknown",
+        expiresAt: c?.expires_at ?? null,
+        grantedAt: c?.granted_at ?? null,
+        redeemedAt: c?.redeemed_at ?? null,
+      })),
+    };
+  } catch {
+    resetCredits = null;
+  }
+}
+
+process.stdout.write(JSON.stringify({ provider: "codex", accountLabel: "ChatGPT OAuth", windows, resetCredits }));
