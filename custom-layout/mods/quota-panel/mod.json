@@ -1,7 +1,7 @@
 {
   "place": "none",
   "title": "AI Quota",
-  "overlay": { "width": 540, "height": 460 },
+  "overlay": { "width": 680, "height": 620 },
   "palette": [
     {
       "title": "Show AI Quota Panel",

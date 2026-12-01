@@ -4,6 +4,11 @@ import { spaces, agents, theme, run, window, keys, checking, exec, home, focused
 
 const quotaColor = (remaining, t) => remaining < 20 ? t.blocked : remaining < 45 ? t.working : "#6395f9";
 const remaining = w => Number(w.remainingPercent ?? w.remaining_percent ?? (w.usedPercent != null ? 100 - Number(w.usedPercent) : NaN));
+function validResetAt(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 function normalizeProvider(provider) {
   const source = provider.windows ?? provider.usage ?? [];
   if (!Array.isArray(source) || source.some(w => !w || typeof w !== "object")) throw new Error("invalid windows");
@@ -86,7 +91,30 @@ export default class StatusPro extends View {
   loadQuota(cx) {
     cx.spawn(async cx => {
       const result = await quotaSources();
-      setShared("quota.snapshot", { updatedAt: Date.now(), providers: result.providers, error: result.error });
+      const meta = shared("quota.meta") ?? {};
+      const nextMeta = { ...meta };
+      const now = Date.now();
+      for (const provider of result.providers) {
+        const previous = meta[provider.provider];
+        const nextCount = (previous?.refreshCount ?? 0) + 1;
+        const prevHistory = Array.isArray(previous?.history) ? previous.history : [];
+        const entry = {
+          seq: nextCount,
+          refreshedAt: now,
+          windows: (provider.windows ?? []).map(w => ({
+            label: w.shortLabel || w.label || w.name || "Usage",
+            remainingPercent: Number.isFinite(remaining(w)) ? remaining(w) : null,
+            resetAt: validResetAt(w.resetAt ?? w.reset_at),
+          })),
+        };
+        nextMeta[provider.provider] = {
+          refreshCount: nextCount,
+          lastRefreshedAt: now,
+          history: [...prevHistory, entry].slice(-50),
+        };
+      }
+      setShared("quota.meta", nextMeta);
+      setShared("quota.snapshot", { updatedAt: now, providers: result.providers, error: result.error });
       cx.notify();
     });
   }
@@ -123,11 +151,11 @@ export default class StatusPro extends View {
       .when(Boolean(space?.branch), el => el.child(label("branch", space.branch)))
       .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} ${list.length === 1 ? "agent" : "agents"}`).when(needs > 0, el => el.child(div().text_color(t.blocked).child(`· ${needs} ${needs === 1 ? "needs" : "need"} you`))))
       .child(div().flex_1())
-      .when(Boolean(antigravity || codex), el => el.child(h_flex().id("quota-pill").gap(8).items_center().cursor_pointer().on_click(() => openOverlay({ mod: "quota-panel", kind: "dialog", width: 540, height: 460 }))
+      .when(Boolean(antigravity || codex), el => el.child(h_flex().id("quota-pill").gap(8).items_center().cursor_pointer().on_click(() => openOverlay({ mod: "quota-panel", kind: "dialog", width: 680, height: 620 }))
         .when(Boolean(antigravity), row => row.child(quotaText(antigravity, this.tier, t)))
         .when(Boolean(antigravity && codex), row => row.child(div().text_color(t.dim).child("|")))
         .when(Boolean(codex), row => row.child(quotaText(codex, this.tier, t)))))
-      .when(!antigravity && !codex, el => el.child(h_flex().id("quota-pill").gap(5).items_center().cursor_pointer().on_click(() => openOverlay({ mod: "quota-panel", kind: "dialog", width: 540, height: 460 })).child(snapshot.error || "Quota unavailable")))
+      .when(!antigravity && !codex, el => el.child(h_flex().id("quota-pill").gap(5).items_center().cursor_pointer().on_click(() => openOverlay({ mod: "quota-panel", kind: "dialog", width: 680, height: 620 })).child(snapshot.error || "Quota unavailable")))
       .child(h_flex().id("ovis-pill").gap(5).items_center().cursor_pointer().on_click(() => openOverlay({ mod: "ovis-control", kind: "dialog", width: 460, height: 330 }))
         .child(div().size(6).rounded(3).bg(ovis?.running ? t.done : t.dim)).child("Ovis"))
       .child(div().id("palette").text_color(t.dim).cursor_pointer().on_click(() => run("app.palette")).child(this.hint()));
