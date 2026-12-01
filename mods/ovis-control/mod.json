@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Ovis Remote",
+  "overlay": { "width": 460, "height": 330 },
+  "palette": [
+    {
+      "title": "Open Ovis Remote Control",
+      "command": "mod.open",
+      "args": { "name": "ovis-control" },
+      "words": "ovis remote mobile browser server"
+    }
+  ]
+}

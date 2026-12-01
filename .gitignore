@@ -1,0 +1,5 @@
+**/gpui-kit.d.ts
+**/jsconfig.json
+*.log
+.DS_Store
+Thumbs.db
