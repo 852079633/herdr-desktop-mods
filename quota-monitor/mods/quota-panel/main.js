@@ -48,31 +48,36 @@ function normalize(provider) {
   const windows = source.map(w => ({ ...w, label: w.label === "Wk" ? "7d" : w.label, shortLabel: w.shortLabel === "Wk" ? "7d" : w.shortLabel }));
   return { ...provider, windows };
 }
-function mergeProviders(cliProviders, codexProviders) {
+function mergeProviders(existingProviders, cliProviders, codexProviders) {
   const byProvider = new Map();
+  for (const p of existingProviders ?? []) if (p?.provider) byProvider.set(p.provider, normalize(p));
   for (const p of cliProviders) if (p?.provider) byProvider.set(p.provider, normalize(p));
   for (const p of codexProviders) if (p?.provider) byProvider.set(p.provider, normalize(p));
   return [...byProvider.values()].sort((a, b) => (a.provider === "antigravity" ? -1 : b.provider === "antigravity" ? 1 : a.provider === "codex" ? -1 : b.provider === "codex" ? 1 : 0));
 }
 async function fetchProviders() {
   const results = await Promise.allSettled([
-    exec("quota-cli", ["usage", "--json"], { timeout: 15000 }),
+    exec("quota-cli", ["usage", "--json"], { timeout: 25000 }),
     exec("node", [`${appHome()}/mods/status-pro/fetch-codex-quota.mjs`], { timeout: 15000 }),
   ]);
   const parsed = [[], []], errors = [];
   for (let i = 0; i < results.length; i++) {
     const item = results[i];
-    if (item.status !== "fulfilled" || item.value.code !== 0) { errors.push(i ? "Codex quota unavailable" : "Quota CLI unavailable"); continue; }
+    if (item.status !== "fulfilled") { errors.push(i ? "Codex quota unavailable" : "Quota CLI unavailable"); continue; }
+    const raw = (item.value.stdout ?? "").trim();
+    if (i ? (item.value.code !== 0 || !raw.startsWith("{")) : !raw.startsWith("[")) {
+      errors.push(i ? "Codex quota unavailable" : "Quota CLI unavailable");
+      continue;
+    }
     try {
-      const raw = item.value.stdout.trim();
-      if (i ? !raw.startsWith("{") : !raw.startsWith("[")) throw new Error("invalid response prefix");
       const data = i ? [JSON.parse(raw)] : JSON.parse(raw);
       if (!Array.isArray(data) || data.some(p => !p || typeof p.provider !== "string")) throw new Error("invalid response");
       if (i && data[0]?.provider !== "codex") throw new Error("invalid Codex provider");
       parsed[i] = data.map(normalize);
     } catch { errors.push(i ? "Codex quota returned invalid data" : "Quota CLI returned invalid data"); }
   }
-  return { providers: mergeProviders(parsed[0], parsed[1]), error: errors.length ? errors.join("; ") : null };
+  const existing = shared("quota.snapshot")?.providers ?? [];
+  return { providers: mergeProviders(existing, parsed[0], parsed[1]), error: errors.length ? errors.join("; ") : null };
 }
 function renderMiniBar(pct, t) {
   const value = Math.max(0, Math.min(100, Number(pct) || 0));
